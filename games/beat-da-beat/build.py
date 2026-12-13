@@ -135,9 +135,18 @@ def patch_manifest(data: bytes) -> bytes:
                     if a_name == version_code_attr_idx:
                         struct.pack_into('<I', rest, ap + 16, 13)
             elif tag_name_idx == app_tag_idx and name_attr_idx is not None:
-                # Insert android:name="local.bdb.BdbApp" attribute
+                # Insert android:name (0x01010003) keeping attributes strictly sorted by resourceId
+                # so Android PackageParser binary search finds android:label (0x01010001) & android:icon (0x01010002)!
                 attr_entry = struct.pack('<IIIII', ns_android_idx, name_attr_idx, app_cls_idx, 0x03000008, app_cls_idx)
-                insert_at = q + 16 + attr_start
+                insert_pos = attr_cnt
+                for ai in range(attr_cnt):
+                    ap = q + 16 + attr_start + ai * attr_sz
+                    a_name = struct.unpack_from('<I', rest, ap + 4)[0]
+                    a_rid = res_ids[a_name] if a_name < len(res_ids) else 0xffffffff
+                    if a_rid > 0x01010003:
+                        insert_pos = ai
+                        break
+                insert_at = q + 16 + attr_start + insert_pos * attr_sz
                 rest[insert_at:insert_at] = attr_entry
                 struct.pack_into('<I', rest, q + 4, csz + len(attr_entry))
                 struct.pack_into('<H', rest, q + 28, attr_cnt + 1)
