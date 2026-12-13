@@ -1,0 +1,19 @@
+# Strict boundary: never commit proprietary game installers, OBBs, extracted assets,
+# built APKs, signing keys, personal saves, or local caches.
+.DS_Store
+__pycache__/
+*.pyc
+*.apk
+*.obb
+*.p12
+*.jks
+*.keystore
+*.pftrace
+data/
+releases/
+local/
+backups/
+*.bin
+*.so
+*.dex
+games/xcom-ew/translations_voice.json
