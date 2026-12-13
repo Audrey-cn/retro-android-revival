@@ -20,11 +20,11 @@
 
 ## 实机展示 · On-Device Showcase
 
-| XCOM: Enemy Within — 16:9 满屏主界面（零黑边零裁切） | XCOM 地下基地全景（60 FPS · 实测 `1.84 W`） |
+| XCOM: Enemy Within — 地下基地全景（60 FPS · `1.84 W`） | XCOM: Enemy Within — 3D 战术夜战（CAS+ACES · `2.11 W`） |
 | :---: | :---: |
-| <img src="assets/xcom-title.jpg" alt="XCOM Main Menu" width="100%" /> | <img src="assets/xcom-base.jpg" alt="XCOM Base View" width="100%" /> |
-| **XCOM 3D 战术小队战斗（CAS+ACES 滤镜 · `2.11 W`）** | **原生融合全息「高级」面板（语言 · 帧率 · 滤镜 · 调试）** |
-| <img src="assets/xcom-battle.jpg" alt="XCOM 60 FPS Battle" width="100%" /> | <img src="assets/xcom-holo-ui.jpg" alt="XCOM Holographic Advanced Tab" width="100%" /> |
+| <img src="assets/xcom-base.jpg" alt="XCOM Base View" width="100%" /> | <img src="assets/xcom-battle.jpg" alt="XCOM 60 FPS Battle" width="100%" /> |
+| **Beat Da Beat 1.0.0 — 星空 DJ 像素主界面** | **Beat Da Beat 1.0.0 — 关卡实机游玩（`2.29 W`）** |
+| <img src="assets/bdb-title.jpg" alt="Beat Da Beat Main Menu" width="100%" /> | <img src="assets/bdb-gameplay.jpg" alt="Beat Da Beat Live Gameplay" width="100%" /> |
 
 ---
 
