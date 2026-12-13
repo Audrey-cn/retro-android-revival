@@ -2,6 +2,10 @@
 
 面向现代 Android 设备（Android 16/17、高刷 LTPO 屏、Snapdragon 8 Elite / Adreno 840）的**经典移动游戏兼容性适配、低功耗优化与长期保存研究仓库**。
 
+<p align="center">
+  <img src="assets/poster.png" alt="Retro Android Revival Showcase Poster" width="760" />
+</p>
+
 > **合规声明**：本仓库仅包含原创兼容补丁源码、运行时覆盖层、构建与功耗基准脚本及技术文档，**不包含任何第三方受版权保护的游戏安装包、OBB、素材或签名密钥**。详情见 [LEGAL.md](LEGAL.md) 与 [LICENSE](LICENSE)。
 
 ---
