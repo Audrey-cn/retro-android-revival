@@ -1,12 +1,33 @@
-# Retro Android Revival
-
-面向现代 Android 设备（Android 16/17、高刷 LTPO 屏、Snapdragon 8 Elite / Adreno 840）的**经典移动游戏兼容性适配、低功耗优化与长期保存研究仓库**。
-
 <p align="center">
-  <img src="assets/poster.png" alt="Retro Android Revival Showcase Poster" width="760" />
+  <img src="assets/hero-banner.png" alt="Retro Android Revival Hero Banner" width="100%" />
 </p>
 
-> **合规声明**：本仓库仅包含原创兼容补丁源码、运行时覆盖层、构建与功耗基准脚本及技术文档，**不包含任何第三方受版权保护的游戏安装包、OBB、素材或签名密钥**。详情见 [LEGAL.md](LEGAL.md) 与 [LICENSE](LICENSE)。
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-17%20Verified-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 17" />
+  <img src="https://img.shields.io/badge/Engines-UE3%20%7C%20Unity%20IL2CPP-00E5FF?style=flat-square" alt="UE3 and Unity IL2CPP" />
+  <img src="https://img.shields.io/badge/XCOM%2060FPS-2.11W%20(%E2%88%9278%25)-FF38A8?style=flat-square" alt="XCOM 2.11W" />
+  <img src="https://img.shields.io/badge/License-MIT%20(Patches%20Only)-7C3AED?style=flat-square" alt="MIT License" />
+</p>
+
+<p align="center">
+  面向现代 Android 旗舰机（Android 16/17 · 高刷 LTPO 屏 · Snapdragon 8 Elite / Adreno 840）的<br />
+  <strong>经典移动游戏兼容性适配、极低功耗优化与长期保存研究仓库</strong>
+</p>
+
+> **合规边界**：本仓库仅包含原创兼容补丁源码、运行时覆盖层、构建与功耗基准脚本及技术文档，**不包含任何第三方受版权保护的游戏安装包、OBB、素材或签名密钥**。详情见 [LEGAL.md](LEGAL.md) 与 [LICENSE](LICENSE)。
+
+---
+
+## 实机展示 · On-Device Showcase
+
+| XCOM: Enemy Within — 60 FPS + CAS/ACES 滤镜（`2.11 W`） | XCOM 原生融合全息「高级」设置面板 |
+| :---: | :---: |
+| <img src="assets/xcom-battle.jpg" alt="XCOM 60 FPS Battle" width="100%" /> | <img src="assets/xcom-holo-ui.jpg" alt="XCOM Holographic Advanced Tab" width="100%" /> |
+
+<p align="center">
+  <img src="assets/bdb-debug.jpg" alt="Beat Da Beat 1.0.0 Neon IL2CPP Debug Panel" width="76%" /><br />
+  <sub><strong>Beat Da Beat 1.0.0</strong> — 零修改 <code>libil2cpp.so</code> 的电音霓虹贴边 3×3 实时调试面板（实测 <code>2.29 W</code> / <code>36.0 °C</code>）</sub>
+</p>
 
 ---
 
@@ -29,6 +50,7 @@ retro-android-revival/
 ├── LICENSE                   # MIT 许可证（仅适用于本仓库原创代码）
 ├── LEGAL.md                  # 版权边界、非商业研究声明与授权说明规范
 ├── .gitignore                # 严格隔离原始安装包、OBB、产物 APK、密钥与缓存
+├── assets/                   # 首页横版 Hero Banner 与轻量实机截图
 ├── shared/
 │   └── perf/
 │       └── measure_power.sh  # 跨游戏通用 10 秒 Perfetto 电池功耗 & 温度测量脚本
