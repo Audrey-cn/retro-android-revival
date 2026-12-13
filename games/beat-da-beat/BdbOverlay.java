@@ -21,6 +21,7 @@ final class BdbOverlay {
     private static boolean libAttempted;
 
     private static native boolean nativeAction(String action, int arg);
+    private static native int[] nativeQueryState();
 
     private static boolean ensureLib() {
         if (!libAttempted) {
@@ -41,7 +42,8 @@ final class BdbOverlay {
     private Dialog panel;
     private boolean snappedRight;
     private float edgeYFrac = 0.28f;
-    private boolean stHealth, stBomb, stObserver, stCurrency, stSlow, stFast;
+    private boolean stHealth, stBomb, stSlow, stFast;
+    private TextView statusText;
 
     BdbOverlay(Activity host) {
         this.host = host;
@@ -68,7 +70,7 @@ final class BdbOverlay {
     }
 
     private void syncEdgeTab() {
-        boolean anyActive = stHealth || stBomb || stObserver || stCurrency || stSlow || stFast;
+        boolean anyActive = stHealth || stBomb || stSlow || stFast;
         if (edgeTab != null) {
             edgeTab.setText(snappedRight ? "‹" : "›");
             edgeTab.setActive(anyActive);
@@ -76,6 +78,20 @@ final class BdbOverlay {
         if (dockBar != null) {
             dockBar.setAlpha(anyActive ? 0.84f : 0.56f);
         }
+    }
+
+    private void refreshStateFromGame() {
+        if (!ensureLib()) return;
+        int[] st = nativeQueryState();
+        if (st == null || st.length < 5) return;
+        stHealth = st[2] != 0;
+        stBomb = st[3] != 0;
+        stSlow = st[4] < 90;
+        stFast = st[4] > 110;
+        if (statusText != null) {
+            statusText.setText("金币 " + st[0] + "  ·  货币 " + st[1] + "  ·  速度 " + (st[4] / 100f) + "×");
+        }
+        syncEdgeTab();
     }
 
     void attach() {
@@ -163,8 +179,8 @@ final class BdbOverlay {
             return;
         }
         boolean ok = nativeAction(act, arg);
+        refreshStateFromGame();
         Toast.makeText(host, (ok ? "✓ " : "✗ ") + label, Toast.LENGTH_SHORT).show();
-        syncEdgeTab();
     }
 
     private BdbUi.Key cmdBtn(String title, Runnable action) {
@@ -205,7 +221,10 @@ final class BdbOverlay {
 
     private void openPanel() {
         if (panel != null && panel.isShowing()) { panel.dismiss(); return; }
-        if (ensureLib()) nativeAction("probe", 0);
+        if (ensureLib()) {
+            nativeAction("probe", 0);
+            refreshStateFromGame();
+        }
 
         panel = new Dialog(host, android.R.style.Theme_DeviceDefault_NoActionBar_Fullscreen);
         Window w = panel.getWindow();
@@ -229,12 +248,17 @@ final class BdbOverlay {
         LinearLayout topBar = new LinearLayout(host);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
-        topBar.addView(BdbUi.label(host, "Beat Da Beat · 调试面板", 16, BdbUi.TEXT_MAIN, true),
-                new LinearLayout.LayoutParams(0, dp(30), 1f));
+        LinearLayout titleCol = new LinearLayout(host);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
+        titleCol.addView(BdbUi.label(host, "Beat Da Beat · 调试面板", 15.5f, BdbUi.TEXT_MAIN, true));
+        statusText = BdbUi.label(host, "", 11f, BdbUi.NEON_CYAN, false);
+        titleCol.addView(statusText);
+        topBar.addView(titleCol, new LinearLayout.LayoutParams(0, -2, 1f));
         BdbUi.Key close = new BdbUi.Key(host, "收起");
         close.setOnClickListener(v -> panel.dismiss());
         topBar.addView(close, new LinearLayout.LayoutParams(dp(72), dp(30)));
         card.addView(topBar);
+        refreshStateFromGame();
 
         LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(-1, dp(1));
         divLp.topMargin = dp(4);
@@ -244,8 +268,8 @@ final class BdbOverlay {
         card.addView(header("资源与解锁"));
         card.addView(row3(
                 cmdBtn("金币 +10000", () -> runAct("金币 +10000", "money", 10000)),
-                toggleBtn("无限货币", stCurrency, on -> { stCurrency = on; runAct("无限货币", "currency", on ? 1 : 0); }),
-                cmdBtn("解锁全部飞船", () -> runAct("解锁全部飞船", "unlock", 1))
+                cmdBtn("货币 +5000", () -> runAct("货币 +5000", "currency", 5000)),
+                cmdBtn("解锁全部飞船", () -> runAct("解锁全部飞船", "unlock_ships", 1))
         ));
 
         card.addView(header("战斗爽玩"));
@@ -255,7 +279,7 @@ final class BdbOverlay {
                 cmdBtn("立即回满血", () -> runAct("立即回满血", "replenish_hp", 0))
         ));
 
-        card.addView(header("节奏与重置"));
+        card.addView(header("关卡与节奏"));
         BdbUi.Key kSlow = new BdbUi.Key(host, "子弹时间 0.7×" + (stSlow ? "：开" : "：关"));
         kSlow.setActive(stSlow);
         BdbUi.Key kFast = new BdbUi.Key(host, "加速 1.5×" + (stFast ? "：开" : "：关"));
@@ -275,10 +299,10 @@ final class BdbOverlay {
             runAct(stFast ? "加速 1.5×" : "恢复原速 1.0×", "speed", stFast ? 150 : 100);
         });
         card.addView(row3(
+                cmdBtn("解锁全关卡", () -> runAct("解锁全部关卡与难度", "unlock_levels", 1)),
                 kSlow,
-                kFast,
                 cmdBtn("关闭全部作弊", () -> {
-                    stHealth = stBomb = stObserver = stCurrency = stSlow = stFast = false;
+                    stHealth = stBomb = stSlow = stFast = false;
                     runAct("已关闭全部作弊", "disable_all", 0);
                     panel.dismiss();
                 })

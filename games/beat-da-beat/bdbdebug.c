@@ -32,6 +32,11 @@ typedef void (*il2cpp_field_set_value_t)(void* obj, void* field, void* value);
 typedef void* (*il2cpp_runtime_invoke_t)(void* method, void* obj, void** params, void** exc);
 typedef void* (*il2cpp_thread_attach_t)(void* domain);
 typedef void (*il2cpp_thread_detach_t)(void* thread);
+typedef void* (*il2cpp_method_get_param_t)(void* method, uint32_t index);
+typedef void* (*il2cpp_method_get_return_type_t)(void* method);
+typedef char* (*il2cpp_type_get_name_t)(void* type);
+typedef void* (*il2cpp_object_get_class_t)(void* obj);
+typedef const char* (*il2cpp_class_get_name_t)(void* klass);
 typedef void* (*il2cpp_object_unbox_t)(void* obj);
 
 static il2cpp_domain_get_t              p_domain_get;
@@ -54,6 +59,11 @@ static il2cpp_field_set_value_t         p_field_set;
 static il2cpp_runtime_invoke_t          p_runtime_invoke;
 static il2cpp_thread_attach_t           p_thread_attach;
 static il2cpp_thread_detach_t           p_thread_detach;
+static il2cpp_method_get_param_t        p_method_get_param;
+static il2cpp_method_get_return_type_t  p_method_get_ret;
+static il2cpp_type_get_name_t           p_type_get_name;
+static il2cpp_object_get_class_t        p_object_get_class;
+static il2cpp_class_get_name_t          p_class_get_name;
 static il2cpp_object_unbox_t            p_object_unbox;
 
 static int g_inited = 0;
@@ -86,6 +96,11 @@ static int ensure_api(void) {
     p_runtime_invoke        = (il2cpp_runtime_invoke_t)dlsym(h, "il2cpp_runtime_invoke");
     p_thread_attach         = (il2cpp_thread_attach_t)dlsym(h, "il2cpp_thread_attach");
     p_thread_detach         = (il2cpp_thread_detach_t)dlsym(h, "il2cpp_thread_detach");
+    p_method_get_param      = (il2cpp_method_get_param_t)dlsym(h, "il2cpp_method_get_param");
+    p_method_get_ret        = (il2cpp_method_get_return_type_t)dlsym(h, "il2cpp_method_get_return_type");
+    p_type_get_name         = (il2cpp_type_get_name_t)dlsym(h, "il2cpp_type_get_name");
+    p_object_get_class      = (il2cpp_object_get_class_t)dlsym(h, "il2cpp_object_get_class");
+    p_class_get_name        = (il2cpp_class_get_name_t)dlsym(h, "il2cpp_class_get_name");
     p_object_unbox          = (il2cpp_object_unbox_t)dlsym(h, "il2cpp_object_unbox");
 #undef SYM
 
@@ -118,29 +133,14 @@ static void dump_class_info(const char* tag, void* cls) {
     void* iter = NULL;
     void* m;
     int cnt = 0;
-    while ((m = p_class_get_methods(cls, &iter)) != NULL && cnt < 48) {
+    while ((m = p_class_get_methods(cls, &iter)) != NULL && cnt < 80) {
         const char* mn = p_method_get_name(m);
         uint32_t pc = p_method_get_param_count ? p_method_get_param_count(m) : 0;
-        if (mn && (strstr(mn, "Cheat") || strstr(mn, "Current") || strstr(mn, "Instance") ||
-                   strstr(mn, "Money") || strstr(mn, "Unlock") || strstr(mn, "Bomb") ||
-                   strstr(mn, "Health") || strstr(mn, "Speed") || strstr(mn, "Observer") ||
-                   strstr(mn, "Reset") || strstr(mn, "Disable"))) {
-            LOGI("  M: %s(%u)", mn, pc);
-            cnt++;
-        }
-    }
-    if (p_class_get_fields && p_field_get_name) {
-        iter = NULL;
-        void* f;
-        cnt = 0;
-        while ((f = p_class_get_fields(cls, &iter)) != NULL && cnt < 24) {
-            const char* fn = p_field_get_name(f);
-            int fl = p_field_get_flags ? p_field_get_flags(f) : 0;
-            if (fn) {
-                LOGI("  F: %s (flags=0x%x)", fn, fl);
-                cnt++;
-            }
-        }
+        if (!mn || mn[0] == '.') continue;
+        const char* rtype = (p_method_get_ret && p_type_get_name) ? p_type_get_name(p_method_get_ret(m)) : "?";
+        const char* p0 = (pc >= 1 && p_method_get_param && p_type_get_name) ? p_type_get_name(p_method_get_param(m, 0)) : "";
+        LOGI("  M: %s %s(%s)", rtype ? rtype : "?", mn, p0 ? p0 : "");
+        cnt++;
     }
 }
 
@@ -228,6 +228,64 @@ static int set_unity_timescale(void* domain, float scale) {
     return exc == NULL;
 }
 
+static int32_t get_sropt_int(void* domain, const char* getter, int32_t fallback) {
+    void* cls = NULL;
+    void* inst = get_sroptions_instance(domain, &cls);
+    if (!cls || !inst || !p_object_unbox) return fallback;
+    void* m = p_class_get_method(cls, getter, 0);
+    if (!m) return fallback;
+    void* exc = NULL;
+    void* boxed = p_runtime_invoke(m, inst, NULL, &exc);
+    if (!boxed || exc) return fallback;
+    return *(int32_t*)p_object_unbox(boxed);
+}
+
+static bool get_sropt_bool(void* domain, const char* getter) {
+    void* cls = NULL;
+    void* inst = get_sroptions_instance(domain, &cls);
+    if (!cls || !inst || !p_object_unbox) return false;
+    void* m = p_class_get_method(cls, getter, 0);
+    if (!m) return false;
+    void* exc = NULL;
+    void* boxed = p_runtime_invoke(m, inst, NULL, &exc);
+    if (!boxed || exc) return false;
+    return (*(uint8_t*)p_object_unbox(boxed)) != 0;
+}
+
+static float get_sropt_float(void* domain, const char* getter, float fallback) {
+    void* cls = NULL;
+    void* inst = get_sroptions_instance(domain, &cls);
+    if (!cls || !inst || !p_object_unbox) return fallback;
+    void* m = p_class_get_method(cls, getter, 0);
+    if (!m) return fallback;
+    void* exc = NULL;
+    void* boxed = p_runtime_invoke(m, inst, NULL, &exc);
+    if (!boxed || exc) return fallback;
+    return *(float*)p_object_unbox(boxed);
+}
+
+JNIEXPORT jintArray JNICALL
+Java_local_bdb_BdbOverlay_nativeQueryState(JNIEnv* env, jclass cls) {
+    (void)cls;
+    jint out[5] = { 0, 0, 0, 0, 100 }; /* [money, currency, infHealth, infBomb, speedPct] */
+    if (ensure_api()) {
+        void* domain = p_domain_get();
+        if (domain) {
+            void* thr = p_thread_attach(domain);
+            out[0] = get_sropt_int(domain, "get_Cheat_Money", 0);
+            out[1] = get_sropt_int(domain, "get_Cheat_Currency", 0);
+            out[2] = get_sropt_bool(domain, "get_Cheat_InfiniteHealth") ? 1 : 0;
+            out[3] = get_sropt_bool(domain, "get_Cheat_InfiniteBomb") ? 1 : 0;
+            float sp = get_sropt_float(domain, "get_Cheat_GameSpeed", 1.0f);
+            out[4] = (jint)(sp * 100.0f + 0.5f);
+            if (thr && p_thread_detach) p_thread_detach(thr);
+        }
+    }
+    jintArray arr = (*env)->NewIntArray(env, 5);
+    if (arr) (*env)->SetIntArrayRegion(env, arr, 0, 5, out);
+    return arr;
+}
+
 JNIEXPORT jboolean JNICALL
 Java_local_bdb_BdbOverlay_nativeAction(JNIEnv* env, jclass cls, jstring jact, jint arg) {
     (void)cls;
@@ -246,27 +304,13 @@ Java_local_bdb_BdbOverlay_nativeAction(JNIEnv* env, jclass cls, jstring jact, ji
         void* inst = get_sroptions_instance(domain, &sc);
         ok = (inst != NULL);
     } else if (strcmp(act, "money") == 0) {
-        /* Try Cheat_Money(int) or Cheat_Money(bool) or Cheat_Currency */
-        void* sc = NULL;
-        void* inst = get_sroptions_instance(domain, &sc);
-        if (sc && inst) {
-            void* mGet = p_class_get_method(sc, "get_Cheat_Money", 0);
-            void* mSet = p_class_get_method(sc, "set_Cheat_Money", 1);
-            if (mSet) {
-                int32_t cur = 0;
-                if (mGet && p_object_unbox) {
-                    void* exc = NULL;
-                    void* boxed = p_runtime_invoke(mGet, inst, NULL, &exc);
-                    if (boxed && !exc) cur = *(int32_t*)p_object_unbox(boxed);
-                }
-                int32_t next = (arg > 0) ? (cur + arg) : (cur + 10000);
-                ok = invoke_sropt_int(domain, "set_Cheat_Money", next);
-            }
-            if (!ok) ok = invoke_sropt_void(domain, "Cheat_Money");
-            if (!ok) ok = invoke_sropt_bool(domain, "set_Cheat_Currency", true);
-        }
+        int32_t cur = get_sropt_int(domain, "get_Cheat_Money", 0);
+        int32_t delta = (arg > 0) ? arg : 10000;
+        ok = invoke_sropt_int(domain, "set_Cheat_Money", cur + delta);
     } else if (strcmp(act, "currency") == 0) {
-        ok = invoke_sropt_bool(domain, "set_Cheat_Currency", arg != 0);
+        int32_t cur = get_sropt_int(domain, "get_Cheat_Currency", 0);
+        int32_t delta = (arg > 0) ? arg : 5000;
+        ok = invoke_sropt_int(domain, "set_Cheat_Currency", cur + delta);
     } else if (strcmp(act, "inf_health") == 0) {
         ok = invoke_sropt_bool(domain, "set_Cheat_InfiniteHealth", arg != 0);
     } else if (strcmp(act, "inf_bomb") == 0) {
@@ -275,9 +319,11 @@ Java_local_bdb_BdbOverlay_nativeAction(JNIEnv* env, jclass cls, jstring jact, ji
         ok = invoke_sropt_void(domain, "Health_ReplenishHealth");
     } else if (strcmp(act, "add_bomb") == 0) {
         ok = invoke_sropt_void(domain, "AddBomb");
-    } else if (strcmp(act, "unlock") == 0) {
+    } else if (strcmp(act, "unlock_ships") == 0) {
         ok = invoke_sropt_void(domain, "UnlockAllShips");
         invoke_sropt_void(domain, "DisableAds");
+    } else if (strcmp(act, "unlock_levels") == 0) {
+        ok = invoke_sropt_void(domain, "BeatAll");
     } else if (strcmp(act, "speed") == 0) {
         if (arg == 100) {
             ok = invoke_sropt_void(domain, "ResetGameSpeed");
