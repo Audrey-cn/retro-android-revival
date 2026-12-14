@@ -15,19 +15,21 @@
 
 ## 常用构建与验证命令
 
+以下命令从仓库根目录执行，输出目录须尚不存在。完整构建需另行提供 `games/xcom-ew/` 下的 `offline_java.py`、`shell_ui.py`、`offline_cloud.py` 和 `Glyphs.swift`，还需要 `font.py` 指定的字体、Python `cryptography` 及 Android SDK/NDK 工具。缺少依赖时，`rebuild.sh` 在创建输出目录前退出。离线单测不需要原包、签名密钥或手机，不能替代完整构建或真机验收。
+
 ```zsh
 # 1. 完整构建与校验 APK（保留 ~/.local/share/xcom-android17/offline.p12 同一签名）
-rm -rf data/XCOM-60fps-lowpower && ./rebuild.sh "data/source/1_cc.ccplay.com.tt2kgames.xcomew_1.7.0.apk" "data/XCOM-60fps-lowpower"
+./games/xcom-ew/rebuild.sh "data/source/1_cc.ccplay.com.tt2kgames.xcomew_1.7.0.apk" "data/XCOM-60fps-lowpower"
 
 # 2. 生成瘦身汉化版 patch.obb（仅保留 _DXT.tfc + 717 个语音包中文回写）
-python3 patch_obb.py "data/XCOM-60fps-lowpower/obb/patch.17.com.tt2kgames.xcomew.obb" "data/patch.slim.zh.obb" "translations_voice.json"
+python3 games/xcom-ew/patch_obb.py "data/XCOM-60fps-lowpower/obb/patch.17.com.tt2kgames.xcomew.obb" "data/patch.slim.zh.obb" "games/xcom-ew/translations_voice.json"
 
 # 3. 覆盖安装到 K90（保留用户存档）与推送瘦身 patch.obb
 adb install -r data/XCOM-60fps-lowpower/local.apk
 adb push data/patch.slim.zh.obb /sdcard/Android/obb/com.tt2kgames.xcomew/patch.17.com.tt2kgames.xcomew.obb
 
-# 4. 运行本地脚手架单测
-./dev test
+# 4. 运行离线回归（需要 Python 3 和 zsh）
+python3 -m unittest discover -s tests -v
 ```
 
 ## 本机注意事项

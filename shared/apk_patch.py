@@ -72,8 +72,9 @@ def patch_manifest_axml(
 
     app_cls_idx = None
     if app_class:
-        app_cls_idx = len(strings)
-        strings.append(app_class)
+        if app_class not in strings:
+            strings.append(app_class)
+        app_cls_idx = strings.index(app_class)
 
     new_offsets = []
     pool = bytearray()
@@ -128,22 +129,46 @@ def patch_manifest_axml(
                     ap = q + 16 + attr_start + ai * attr_sz
                     if struct.unpack_from('<I', rest, ap + 4)[0] == version_code_attr_idx:
                         struct.pack_into('<I', rest, ap + 16, new_version_code)
-            elif tag_name_idx == app_tag_idx and app_cls_idx is not None and name_attr_idx is not None:
-                # CRITICAL: Keep attributes strictly sorted by resourceId for PackageParser binary search!
-                attr_entry = struct.pack('<IIIII', ns_android_idx, name_attr_idx, app_cls_idx, 0x03000008, app_cls_idx)
-                insert_pos = attr_cnt
+            elif tag_name_idx == app_tag_idx and app_cls_idx is not None:
+                if name_attr_idx is None:
+                    raise ValueError('Missing android:name resource mapping')
+                if attr_sz != 20:
+                    raise ValueError(f'Unsupported AXML attribute size: {attr_sz}')
+
+                # Replace existing android:name entries as a group. Keep other
+                # namespaces (including unqualified "name") and their values.
+                first = q + 16 + attr_start
+                kept = []
+                removed = set()
+                insert_pos = None
                 for ai in range(attr_cnt):
-                    ap = q + 16 + attr_start + ai * attr_sz
-                    a_name = struct.unpack_from('<I', rest, ap + 4)[0]
-                    a_rid = res_ids[a_name] if a_name < len(res_ids) else 0xffffffff
-                    if a_rid > 0x01010003:
-                        insert_pos = ai
-                        break
-                insert_at = q + 16 + attr_start + insert_pos * attr_sz
-                rest[insert_at:insert_at] = attr_entry
-                struct.pack_into('<I', rest, q + 4, csz + len(attr_entry))
-                struct.pack_into('<H', rest, q + 28, attr_cnt + 1)
-                csz += len(attr_entry)
+                    ap = first + ai * attr_sz
+                    ns, name = struct.unpack_from('<II', rest, ap)
+                    rid = res_ids[name] if name < len(res_ids) else 0xffffffff
+                    if (ns < len(strings) and strings[ns] == strings[ns_android_idx]
+                            and (rid == 0x01010003 or strings[name] == 'name')):
+                        removed.add(ai)
+                        continue
+                    if insert_pos is None and rid > 0x01010003:
+                        insert_pos = len(kept)
+                    kept.append(rest[ap:ap + attr_sz])
+                if insert_pos is None:
+                    insert_pos = len(kept)
+                kept.insert(insert_pos, struct.pack(
+                    '<5I', ns_android_idx, name_attr_idx, app_cls_idx, 0x03000008, app_cls_idx))
+                rest[first:first + attr_cnt * attr_sz] = b''.join(kept)
+                csz += (len(kept) - attr_cnt) * attr_sz
+                struct.pack_into('<I', rest, q + 4, csz)
+                struct.pack_into('<H', rest, q + 28, len(kept))
+
+                # idIndex, classIndex and styleIndex are one-based; zero means absent.
+                for field in (q + 30, q + 32, q + 34):
+                    old = struct.unpack_from('<H', rest, field)[0] - 1
+                    if old < 0:
+                        continue
+                    pos = old - sum(i < old for i in removed)
+                    pos = insert_pos if old in removed else pos + (pos >= insert_pos)
+                    struct.pack_into('<H', rest, field, pos + 1)
         q += csz
 
     total_sz = 8 + len(new_sp) + len(rest)
