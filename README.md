@@ -49,6 +49,10 @@ retro-android-revival/
 ├── .gitignore                # 严格隔离原始安装包、OBB、产物 APK、密钥与缓存
 ├── assets/                   # 首页横版 Hero Banner 与轻量实机截图
 ├── shared/
+│   ├── apk_patch.py          # 通用二进制 AXML（resourceId 升序）+ resources.arsc 改名 + 签名对齐工具
+│   ├── ANDROID17_PLAYBOOK.md # Android 17 / Adreno 840 老游戏复活 10 条实战避坑铁律
+│   ├── bridges/
+│   │   └── il2cpp_bridge_template.c  # Unity IL2CPP ARM64 零偏移反射与方法签名枚举模板
 │   └── perf/
 │       └── measure_power.sh  # 跨游戏通用 10 秒 Perfetto 电池功耗 & 温度测量脚本
 ├── games/
