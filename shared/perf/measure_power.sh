@@ -23,7 +23,8 @@ data_sources: {
 duration_ms: ${DURATION_MS}
 EOF" >/dev/null
 
-TMP="/tmp/revival_power.pftrace"
+TMP=$(mktemp "${TMPDIR:-/tmp}/revival_power.XXXXXXXX")
+trap 'rm -f -- "$TMP"' EXIT
 adb -s "$SERIAL" pull /data/misc/perfetto-traces/revival_power.pftrace "$TMP" >/dev/null
 VOLT_MV=$(adb -s "$SERIAL" shell dumpsys battery | awk '/^[[:space:]]*voltage:/ {print $2; exit}' | tr -d '\r')
 TEMP_D=$(adb -s "$SERIAL" shell dumpsys battery | awk '/^[[:space:]]*temperature:/ {print $2; exit}' | tr -d '\r')
@@ -65,5 +66,5 @@ if cur_ua:
     watts = mean_ma * volt / 1000.0
     print(f"Samples={len(cur_ua)} | Avg={mean_ma:.1f} mA (Peak {peak_ma:.1f} mA) @ {volt:.3f} V => {watts:.2f} W | Temp={temp:.1f} C")
 else:
-    print("No BatteryCounters samples collected.")
+    sys.exit("No BatteryCounters samples collected.")
 PY
