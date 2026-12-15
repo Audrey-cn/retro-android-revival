@@ -5,7 +5,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Android-17%20Verified-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 17" />
   <img src="https://img.shields.io/badge/Engines-UE3%20%7C%20Unity%20IL2CPP-00E5FF?style=flat-square" alt="UE3 and Unity IL2CPP" />
-  <img src="https://img.shields.io/badge/XCOM%2060FPS-2.11W%20(%E2%88%9278%25)-FF38A8?style=flat-square" alt="XCOM 2.11W" />
+  <img src="https://img.shields.io/badge/XCOM%20battle-2.11%20W%20in%2010%20s-FF38A8?style=flat-square" alt="XCOM battle, 10-second estimate, 2.11 W" />
   <img src="https://img.shields.io/badge/License-MIT%20(Patches%20Only)-7C3AED?style=flat-square" alt="MIT License" />
 </p>
 
@@ -14,13 +14,15 @@
   <strong>经典移动游戏兼容性适配、极低功耗优化与长期保存研究仓库</strong>
 </p>
 
-> **合规边界**：本仓库仅包含原创兼容补丁源码、运行时覆盖层、构建与功耗基准脚本及技术文档，**不包含任何第三方受版权保护的游戏安装包、OBB、素材或签名密钥**。详情见 [LEGAL.md](LEGAL.md) 与 [LICENSE](LICENSE)。
+请自备原版 APK 和 OBB。仓库提供补丁、构建脚本、实机截图与测量方法。授权范围见 [LEGAL.md](LEGAL.md) 与 [LICENSE](LICENSE)。
+
+> **离线测试签名**　仓库含[公开共享的测试密钥](shared/signing/README.md)。任何人都能使用它，签名相同无法证明 APK 来自维护者。个人密钥和正式发布密钥应保存在仓库外。
 
 ---
 
 ## 实机展示 · On-Device Showcase
 
-| XCOM: Enemy Within — 地下基地全景（60 FPS · `1.84 W`） | XCOM: Enemy Within — 3D 战术夜战（CAS+ACES · `2.11 W`） |
+| XCOM: Enemy Within — 地下基地全景（60 FPS 档 · `1.84 W`） | XCOM: Enemy Within — 3D 战术夜战（CAS+ACES · `2.11 W`） |
 | :---: | :---: |
 | <img src="assets/xcom-base.jpg" alt="XCOM Base View" width="100%" /> | <img src="assets/xcom-battle.jpg" alt="XCOM 60 FPS Battle" width="100%" /> |
 | **Beat Da Beat 1.0.0 — 星空 DJ 像素主界面** | **Beat Da Beat 1.0.0 — 关卡实机游玩（`2.29 W`）** |
@@ -30,12 +32,14 @@
 
 ## 已收录与实机验收项目
 
-所有项目均在 **Redmi K90 Pro Max（Android 17 / 2608×1200 / Adreno 840）** 上完成真机截图、功能与 10 秒 Perfetto 功耗验收：
+下表汇总 **Redmi K90 Pro Max（Android 17 / 2608×1200 / Adreno 840）** 的历史记录。功耗为 [10 秒电池侧估算](shared/perf/measure_power.sh)，原始 Perfetto 轨迹未随仓发布。
 
-| 游戏 | 引擎 / 架构 | 核心改造 | K90 实测功耗（10s Perfetto） | 文档入口 |
+XCOM 两个场景均与同一项 30 FPS 基线 `9.53 W` 比较。测试版选择 60 FPS 档，同时启用滤镜、LTPO 和静默降帧。百分比反映两组配置的差异，无法单独归因于某项改动。
+
+| 游戏 | 引擎 / 架构 | 核心改造 | K90 电池侧估算（10 秒） | 文档入口 |
 | --- | --- | --- | --- | --- |
-| **XCOM: Enemy Within (1.7.0)** | UE3 / `armeabi-v7a` | 60/90 FPS + `FRingBuffer` 忙等修复 + LTPO/静默降帧；GLES2 CAS+ACES 滤镜；16:9 满屏零裁切；首次冷启动零闪退 & 锁屏秒回；全量中文 + 717 语音字幕；`-57%` 瘦身（无损过场）；全息「高级」面板 & 贴边单页 `DEV`（基地 HUD 即刻刷新） | 战斗 **`2.11 W`**（`35.8 °C`）<br>基地 **`1.84 W`**（`35.1 °C`）<br>（对比原版 30 FPS `9.53 W` 降 **78%–81%**） | [games/xcom-ew](games/xcom-ew/README.md) |
-| **Beat Da Beat (1.0.0)** | Unity IL2CPP / `arm64-v8a` | 正式版命名（`Beat Da Beat` `1.0.0`）；零修改 `libil2cpp.so` 的标准 IL2CPP 运行时反射桥接；电音霓虹贴边吸附单页 3×3 调试面板（实时回读金币/货币/速度与开关状态） | 实测 **`2.29 W`**（`36.0 °C`） | [games/beat-da-beat](games/beat-da-beat/README.md) |
+| **XCOM: Enemy Within (1.7.0)** | UE3 / `armeabi-v7a` | 30 / 60 / 90 FPS 档位、忙等修复与静默降帧，CAS+ACES 滤镜、冷启动和后台恢复调整、中文与语音字幕 | 战斗 **`2.11 W`**（`35.8 °C`）<br>基地 **`1.84 W`**（`35.1 °C`）<br>（分别低 **77.9%** 和 **80.7%**） | [games/xcom-ew](games/xcom-ew/README.md) |
+| **Beat Da Beat (1.0.0)** | Unity IL2CPP / `arm64-v8a` | IL2CPP 运行时反射桥接，调试面板实时回读状态 | 关卡 **`2.29 W`**（`36.0 °C`） | [games/beat-da-beat](games/beat-da-beat/README.md) |
 
 ---
 
@@ -46,11 +50,12 @@ retro-android-revival/
 ├── README.md                 # 仓库首页与实测总览
 ├── LICENSE                   # MIT 许可证（仅适用于本仓库原创代码）
 ├── LEGAL.md                  # 版权边界、非商业研究声明与授权说明规范
-├── .gitignore                # 严格隔离原始安装包、OBB、产物 APK、密钥与缓存
+├── .gitignore                # 忽略本地安装包、OBB、构建产物与个人密钥文件
 ├── assets/                   # 首页横版 Hero Banner 与轻量实机截图
 ├── shared/
 │   ├── apk_patch.py          # 通用二进制 AXML（resourceId 升序）+ resources.arsc 改名 + 签名对齐工具
 │   ├── ANDROID17_PLAYBOOK.md # Android 17 / Adreno 840 老游戏复活 10 条实战避坑铁律
+│   ├── signing/              # 公开的离线测试签名与说明
 │   ├── bridges/
 │   │   └── il2cpp_bridge_template.c  # Unity IL2CPP ARM64 零偏移反射与方法签名枚举模板
 │   └── perf/
@@ -68,10 +73,12 @@ retro-android-revival/
 
 ## 快速开始
 
+构建 XCOM 还需要公开仓库未提供的四个源文件及指定字体，详见[构建前置条件](games/xcom-ew/HANDOFF.md#常用构建与验证命令)。
+
 ### 环境依赖（macOS）
 - JDK 8+ / Android SDK Build-Tools 36 / Android NDK（ARMv7 & ARM64 Clang）
 - Python 3.9+、`adb`
-- 本机签名密钥（默认路径 `~/.local/share/xcom-android17/offline.p12`）
+- [XCOM](games/xcom-ew/build.py#L176-L179) 与 [Beat Da Beat](games/beat-da-beat/build.py#L17) 构建脚本默认从本机目录读取签名材料，仓库中的共享测试密钥不会自动启用。
 
 ### 通用 10 秒真机功耗基准
 手机亮屏停留在游戏目标画面后执行：
@@ -80,7 +87,7 @@ retro-android-revival/
 ./shared/perf/measure_power.sh 10000
 ```
 
-脚本将通过 Perfetto `android.power` 以 250ms 周期采样真实电池电流并结合实时电压/温度输出平均瓦数（W）与峰值电流（mA）。
+[脚本](shared/perf/measure_power.sh)向 Perfetto `android.power` 请求每 250 ms 采一次电池电流，采样结束后读取一次电压和温度。取电流绝对值的平均数乘以该电压，得到电池侧功耗估算。例如战斗记录的 `513.7 mA × 4.100 V ÷ 1000 ≈ 2.11 W`。复测时请同时记录场景、帧率档位、屏幕亮度和充电状态。
 
 ---
 

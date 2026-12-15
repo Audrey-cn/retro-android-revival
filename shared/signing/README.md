@@ -1,6 +1,7 @@
-# Shared Community Offline Sideloading Keystore
+# Shared signing key for offline tests
 
-This directory contains the self-signed test/offline PKCS12 keystore (`CN=XCOM Local Offline`, alias `offline`) used for local sideloading builds in `retro-android-revival`.
+This directory contains a **public test key** for local compatibility tests. A consistent signing identity helps test upgrades between local builds. It does not guarantee that an upgrade will preserve saves.
 
-- **Purpose**: Keeping a consistent public community test key allows `adb install -r` in-place upgrades on Android 17 (Scoped Storage) without uninstalling or wiping existing game saves.
-- **Security Note**: This is **not** a Google Play production key or private credential — it is intentionally shared like AOSP `testkey` for local hobbyist sideloading only.
+Anyone can use this key. A matching signature cannot identify the maintainer of an APK. Keep personal and production signing keys outside this repository. See the [Android guidance on publicly known test keys](https://source.android.com/docs/core/ota/sign_builds).
+
+The [XCOM](../../games/xcom-ew/build.py#L176-L179) and [Beat Da Beat](../../games/beat-da-beat/build.py#L17) build scripts look in a local directory by default. They do not automatically select the key in this directory.
