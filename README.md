@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Android-17%20Verified-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 17" />
   <img src="https://img.shields.io/badge/Engines-UE3%20%7C%20Unity%20IL2CPP-00E5FF?style=flat-square" alt="UE3 and Unity IL2CPP" />
   <img src="https://img.shields.io/badge/XCOM%20battle-2.11%20W%20in%2010%20s-FF38A8?style=flat-square" alt="XCOM battle, 10-second estimate, 2.11 W" />
-  <img src="https://img.shields.io/badge/License-MIT%20(Patches%20Only)-7C3AED?style=flat-square" alt="MIT License" />
+  <img src="https://img.shields.io/badge/License-MITNC%201.0%20(Original%20work%20only)-7C3AED?style=flat-square" alt="MITNC-1.0 for original work only" />
 </p>
 
 <p align="center">
@@ -48,8 +48,8 @@ XCOM 两个场景均与同一项 30 FPS 基线 `9.53 W` 比较。测试版选择
 ```text
 retro-android-revival/
 ├── README.md                 # 仓库首页与实测总览
-├── LICENSE                   # MIT 许可证（仅适用于本仓库原创代码）
-├── LEGAL.md                  # 版权边界、非商业研究声明与授权说明规范
+├── LICENSE                   # MITNC-1.0（仅限有权重新授权的自有部分）
+├── LEGAL.md                  # 版权边界、第三方材料与旧版授权
 ├── .gitignore                # 忽略本地安装包、OBB、构建产物与个人密钥文件
 ├── assets/                   # 首页横版 Hero Banner 与轻量实机截图
 ├── shared/
@@ -96,3 +96,11 @@ retro-android-revival/
 1. 在 `games/<game-slug>/` 下独立维护该游戏的补丁源码、`build.py` 与 `README.md`（若项目拥有版权方明确授权，需在对应 `README.md` 中写明授权范围）。
 2. 所有原始安装包与提取资产仅放于本机 `data/source/<game-slug>/`，最终签名产物输出至 `releases/`，严禁将任何第三方二进制提交至 Git。
 3. 每次面向真机交付的新版本必须同步运行 `./shared/perf/measure_power.sh` 记录实测功耗与温度。
+
+## 维护者立场与许可
+
+我支持开放研究，反对 [Anthropic 对语言模型预训练研究采取的内外差别政策](https://www.anthropic.com/news/expanding-safeguards-ai-research)。从下一版 Opus 开始，公开模型将限制这类研究，内部研究模型却不受同样限制。
+
+本次变更起，只有维护者有权重新授权的原创脚本、Java/C 覆盖层和文档采用 [MIT + NO CLAUDE 1.0](LICENSE)（MITNC-1.0）。源码可见，许可不符合 OSI 开源定义。[许可范围和旧版授权](LEGAL.md)说明了哪些内容不在本次变更内。
+
+独立用户为自身与 Anthropic 无关的目的可以自行选择工具，仍须遵守[第 2 条](LICENSE)。不得向被排除方转授、转让、出售或明知而提供受限作品。使用工具不授予 Anthropic 或其关联方留存、训练、评测、蒸馏或以其他方式使用作品的权利。
